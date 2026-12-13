@@ -63,3 +63,8 @@ section:not(.fx-home-hero) input,section:not(.fx-home-hero) select,article input
 html,body,#root{background:var(--fx-page)!important;color:var(--fx-ink)!important}
 body{background:linear-gradient(180deg,#F7FAFF 0%,#FFFFFF 65%,#F5FBFF 100%)!important}
 .fx-home-hero{background:linear-gradient(135deg,#3B82F6,#75B7FF)!important}
+
+/* Clear live-provider lookup feedback on the Buy Number screen */
+.fx-provider-loading{display:flex;align-items:center;justify-content:center;gap:13px;padding:20px 16px;margin:14px 0;border:1px solid #CFE0FF;border-radius:14px;background:#EFF5FF;color:#244477;font-size:15px;font-weight:700;line-height:1.5;text-align:left}
+.fx-provider-spinner{width:25px;height:25px;flex:0 0 25px;border:3px solid #D7E4FA!important;border-top-color:#3979E8!important;border-radius:50%;display:inline-block;animation:fx-spin .75s linear infinite}
+@media(prefers-reduced-motion:reduce){.fx-provider-spinner{animation-duration:2s}}
