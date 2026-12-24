@@ -11,7 +11,7 @@ export default function AdminPage(){
  const loadNumbers=async()=>{setNumberLoading(true);setNumberError('');try{const d=await api('/api/admin/number-purchases',{},'GET');setNumberPurchases(d.purchases||[]);}catch(e:any){setNumberError(e.message||'Could not load number purchases.');}finally{setNumberLoading(false);}};
  useEffect(()=>{if(tab==='number purchases')void loadNumbers();},[tab]);
  const loadVideoCalls=async()=>{setVideoCallLoading(true);try{const d=await api('/api/admin/video-calls/orders',{},'GET');setVideoCallOrders(d.orders||[]);}catch(e:any){setMessage(e.message||'Could not load Video Call orders.');}finally{setVideoCallLoading(false);}};
- useEffect(()=>{if(tab==='video call orders')void loadVideoCalls();},[tab]);
+ useEffect(()=>{if(tab!=='video call orders')return;void loadVideoCalls();const timer=setInterval(()=>void loadVideoCalls(),10000);return()=>clearInterval(timer);},[tab]);
  const updateVideoCall=async(order:any)=>{const status=prompt('Choose status: pending, processing, completed, or cancelled',order.status);if(!status)return;const fulfillment=prompt('Admin update / fulfilment note for the customer:',order.fulfillment||'');try{const d=await api('/api/admin/video-calls/orders/'+order.id,{status,fulfillment});await loadVideoCalls();setMessage(d.message||'Video Call order updated.');}catch(e:any){setMessage(e.message||'Could not update Video Call order.')}};
  const [platform,setPlatform]=useState('Instagram'),[kind,setKind]=useState('Followers');
  const [editing,setEditing]=useState<any>(null),[priceDraft,setPriceDraft]=useState(''),[minDraft,setMinDraft]=useState('1'),[maxDraft,setMaxDraft]=useState('1000000');
