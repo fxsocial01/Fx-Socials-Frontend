@@ -5,6 +5,7 @@ import AdminPage from './AdminPage';
 import SubscriptionsPage from './SubscriptionsPage';
 import DigitalMarketplacePage from './DigitalMarketplacePage';
 import VideoCallPage from './VideoCallPage';
+import LiveFaceStudioPage from './LiveFaceStudioPage';
 import ReferralPage from './ReferralPage';
 
 const API=(import.meta as any).env.VITE_API_BASE_URL||'https://fx-socials-api.onrender.com';
@@ -31,6 +32,7 @@ export default function AppFixed(){
  if(page==='subscriptions')return <SubscriptionsPage/>;
  if(page==='digital')return <DigitalMarketplacePage/>;
  if(page==='video-call')return <VideoCallPage/>;
+ if(page==='liveface')return <LiveFaceStudioPage/>;
  if(page==='referrals')return <ReferralPage/>;
  if(page==='services')return <UnifiedServicesPage/>;
  if(page==='boosting')return <BoostingPage user={user} wallet={wallet} setWallet={setWallet} setMessage={setMsg} go={go} busy={false} setBusy={()=>{}}/>;
