@@ -58,7 +58,7 @@ export default function LiveFaceStudioPage(){
       const wsUrl=worker.websocketUrl.replace(/\/$/,'')+'/ws/session/'+encodeURIComponent(d.session_id)+'?token='+encodeURIComponent(worker.sessionToken);
       const ws=new WebSocket(wsUrl);ws.binaryType='blob';wsRef.current=ws;
       ws.onopen=()=>{setMode('WebSocket test');setCameraState('Connected');setNotice('Connected to the worker test stream. A licensed inference adapter is still required for actual face reenactment.');};
-      ws.onmessage=async ev=>{if(ev.data instanceof Blob&&canvasRef.current){const start=performance.now();const bmp=await createImageBitmap(ev.data);const ctx=canvasRef.current.getContext('2d');if(ctx){ctx.drawImage(bmp,0,0,canvasRef.current.width,canvasRef.current.height);bmp.close();setInference(Math.round(performance.now()-start));}}};
+      ws.onmessage=async ev=>{if(typeof ev.data==='string'){try{const m=JSON.parse(ev.data);if(m.type==='telemetry'){setFps(Number(m.fps||0));setInference(Number(m.inference_ms||0));setRtt(Number(m.rtt_ms||0));setDropped(Number(m.dropped_frames||0));}}catch{}return;}if(ev.data instanceof Blob&&canvasRef.current){const start=performance.now();const bmp=await createImageBitmap(ev.data);const ctx=canvasRef.current.getContext('2d');if(ctx){ctx.drawImage(bmp,0,0,canvasRef.current.width,canvasRef.current.height);bmp.close();setInference(Math.round(performance.now()-start));}}};
       ws.onclose=()=>{setMode('Local preview');setCameraState(running?'Reconnecting':'Camera stopped');};ws.onerror=()=>setError('Worker connection failed. Local preview remains available.');
     }catch(e:any){setError(e.message||'Could not connect to the worker.');}
   };
@@ -73,7 +73,7 @@ export default function LiveFaceStudioPage(){
       try{const blob:Blob|null=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.75));if(blob&&ws.readyState===WebSocket.OPEN)ws.send(blob);setRtt(Math.round(performance.now()-start));setFps(x=>Math.min(30,x+1));}
       finally{sendBusy.current=false;}
     };
-    timer=setInterval(()=>{setFps(0);void send();},1000);
+    timer=setInterval(()=>{void send();},100);
     return()=>{active=false;clearInterval(timer);};
   },[mode,running]);
 
@@ -104,10 +104,10 @@ export default function LiveFaceStudioPage(){
   const closeWorker=async()=>{stopCamera();if(worker?.apiUrl&&worker?.sessionToken){try{await fetch(worker.apiUrl+'/api/session/'+encodeURIComponent(orderId),{method:'DELETE',headers:{Authorization:'Bearer '+worker.sessionToken}});}catch{}}location.hash='#/video-call';};
 
   return <main style={{position:'fixed',inset:0,width:'100vw',height:'100dvh',overflow:'hidden',background:'#050914',color:'#F8FAFC',fontFamily:'Inter,system-ui,sans-serif'}}>
-    <video ref={videoRef} muted playsInline style={{position:'absolute',width:1,height:1,opacity:0,pointerEvents:'none'}}/>
+    <video ref={videoRef} muted playsInline style={{position:'absolute',right:pip&&running?18:-500,bottom:pip&&running?18:-500,width:150,aspectRatio:'4/3',objectFit:'cover',zIndex:4,borderRadius:14,border:'1px solid #FFFFFF66',boxShadow:'0 8px 30px #0008',opacity:pip&&running?1:0,pointerEvents:'none'}}/>
     <canvas ref={canvasRef} style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'contain',background:'radial-gradient(ellipse at center,#17243B,#050914 75%)'}}/>
     {!running&&<div style={{position:'absolute',inset:0,display:'grid',placeContent:'center',textAlign:'center',padding:24,pointerEvents:'none'}}><div style={{fontSize:56}}>◉</div><h1 style={{fontSize:26,margin:'8px 0'}}>LiveFace Studio</h1><p style={{maxWidth:460,color:'#94A3B8',fontSize:13,lineHeight:1.6}}>Your purchase: {order?.product_name||'Loading purchase…'} · {money(order?.amount_kobo?Number(order.amount_kobo)/100:order?.package_type==='phone'?45000:150000)}<br/>Start your camera to see the live preview.</p></div>}
-    {pip&&running&&<div style={{position:'absolute',right:18,bottom:18,width:150,aspectRatio:'4/3',overflow:'hidden',borderRadius:14,border:'1px solid #FFFFFF55',boxShadow:'0 8px 30px #0008'}}><video ref={undefined as any} style={{display:'none'}}/><div style={{position:'absolute',top:7,left:8,fontSize:10,background:'#0009',padding:'4px 7px',borderRadius:7}}>RAW CAMERA</div></div>}
+    {pip&&running&&<div style={{position:'absolute',right:18,bottom:18,zIndex:5,pointerEvents:'none',fontSize:10,background:'#0009',padding:'4px 7px',borderRadius:7}}>RAW CAMERA</div>}
     {drawer&&<aside style={drawerStyle}>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><div><small style={{color:'#60A5FA',fontWeight:900,letterSpacing:'.12em'}}>FX SOCIALS</small><h2 style={{fontSize:20,margin:'4px 0'}}>LiveFace Studio</h2></div><button style={btn} onClick={()=>setDrawer(false)}>✕</button></div>
       <p style={{fontSize:11,color:'#94A3B8'}}>Order {order?.order_number||'Verifying purchase…'} · {order?.product_name||'LiveFace'}</p>
