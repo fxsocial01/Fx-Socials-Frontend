@@ -21,11 +21,12 @@ const withAccount=(r:any)=>({...r,account:{...MANUAL_ACCOUNT,...(r?.account||{})
 
 export default function AppFixed(){
  const[user,setUser]=useState<any>(()=>{try{return JSON.parse(localStorage.getItem('fxs-user')||'null')}catch{return null}});
- const[page,setPage]=useState(()=>location.hash.replace('#/','').split('?')[0]||'home');
+ const readPage=()=>location.hash.replace(/^#\/?/,'').replace(/^#\/?/,'').split('?')[0]||'home';
+ const[page,setPage]=useState(readPage);
  const[wallet,setWallet]=useState(0),[orders,setOrders]=useState<any[]>([]),[msg,setMsg]=useState('');
  const logged=Boolean(token());
  const load=async()=>{if(!token())return;const results=await Promise.allSettled([req('/api/me/wallet','POST',{sessionToken:token()}),req('/api/fleexa/orders'),req('/api/marketplace/orders'),req('/api/transactions'),req('/api/video-calls/orders')]);const [w,f,m,t,v]=results;if(w.status==='fulfilled'){setWallet(Number(w.value.wallet?.balance??0));}else{console.error('[FX Socials] Wallet refresh failed:',w.reason);setMsg(w.reason?.message||'Wallet balance could not be loaded. Please sign in again.');}const byId=new Map<string,any>();if(f.status==='fulfilled')for(const o of f.value.orders||[])byId.set(String(o.id),o);if(m.status==='fulfilled')for(const o of m.value.orders||[])byId.set(String(o.id),{...(byId.get(String(o.id))||{}),...o,source:o.provider||'SocioSMS'});if(t.status==='fulfilled')for(const o of t.value.transactions||[])if(!byId.has(String(o.id)))byId.set(String(o.id),o);if(v.status==='fulfilled')for(const o of v.value.orders||[])byId.set(String(o.id),{...o,productName:o.product_name,service:o.product_name,service_name:o.product_name,amount:Number(o.amount_kobo||0)/100,source:'Video Call'});setOrders([...byId.values()].sort((a,b)=>new Date(b.created_at||0).getTime()-new Date(a.created_at||0).getTime()).slice(0,100));};
- useEffect(()=>{const h=()=>setPage(location.hash.replace('#/','').split('?')[0]||'home');addEventListener('hashchange',h);void load();return()=>removeEventListener('hashchange',h)},[]);
+ useEffect(()=>{const h=()=>setPage(readPage());addEventListener('hashchange',h);void load();return()=>removeEventListener('hashchange',h)},[]);
  useEffect(()=>{if(!logged)return;const i=setInterval(load,8000);return()=>clearInterval(i)},[logged]);
  const logout=()=>{localStorage.removeItem('fxs-session');localStorage.removeItem('fxs-user');setUser(null);setWallet(0);go('home')};
  if(page==='api')return <ApiKeysPage/>;
