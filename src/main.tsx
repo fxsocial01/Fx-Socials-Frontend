@@ -4,6 +4,7 @@ import AppFixed from './AppFixed';
 import './index.css';
 import './services-auth-fix';
 import './wallet-fix';
+import './api-retry-fix';
 import './admin-refund-controls';
 import './payment-fix';
 import './admin-access';
